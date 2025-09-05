@@ -3,7 +3,6 @@
  end sub
 
  let vQwcConnectionName = 'lib://GenericWeb (info_iq3693)';
- let vConn = 'http://localhost:5555/data?connectorID=NotificationConnector';
  let vEmailFile = 'C:\Users\iq3693\EMailOutput.html';
 call Encode(vEmailFile, vEmailContent);
 
@@ -182,8 +181,6 @@ LET vDetailsTable = vDetailsTable&'<td>'&Num((Peek('Αριθμός Παραγγ�
 LET vDetailsTable = vDetailsTable&'</tr>';
 LET vDetailsTable = vDetailsTable&'</table>';
 ///////////end of third row
-
-LET vDetailsTable4 = '<td><a href=https://qliksense.infoquest.local/sense/app/7f3a769c-0136-4466-a1aa-f8839fe5c173/sheet/8f7dd242-3e02-4e1f-9254-8f175e98d101/state/analysis>Visit Report in Qlik Sense</a></td>';
 
 LET vMessage = '$(vTitle)'&'$(vDetailsTable)'&'<br></br>'&'$(vTitle1)'&'$(vDetailsTable1)'&'$(vTitle2)'&'$(vDetailsTable2)'&'<br></br>'&'$(vDetailsTable4)';
 
