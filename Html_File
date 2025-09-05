@@ -1,0 +1,207 @@
+ sub Encode(vEncodeMe, vEncoded)
+ let vEncoded = replace(replace(replace(replace(replace(replace(replace(vEncodeMe, ':', '%3a'), '/', '%2f'), '?', '%3f'), '=', '%3d'), '\', '%5c'), '@', '%40'), ' ', '+');
+ end sub
+
+ let vQwcConnectionName = 'lib://GenericWeb (info_iq3693)';
+ let vConn = 'http://localhost:5555/data?connectorID=NotificationConnector';
+ let vEmailFile = 'C:\Users\iq3693\EMailOutput.html';
+call Encode(vEmailFile, vEmailContent);
+
+
+//beginning of first table
+LET vDetailsTable = '<style>table , th{background-color:rgb(255,255,200);}, td {border: 1px solid black; border-collapse: collapse;}</style>';
+LET vDetailsTable = vDetailsTable&'<table cellpadding=6><tr>';
+LET vTitle = '<h1>KPIs for Yesterday vs Previous Year</h1>';
+LET vDetailsTable = vDetailsTable&'<th>Date</th><th>Orders</th><th>SG B2C Orders</th><th>U %2B BOB %2B Partners</th><th>Major B2B Orders</th></th><th>Πλήθος Παραγγελιών</th>';
+LET vDetailsTable = vDetailsTable&'</tr>';
+LET vDetailsTable = vDetailsTable&'<tr>';
+LET vDetailsTable = vDetailsTable&'<td>'&Peek('Ημ/νία Παραγγελίας_HTML',0,'ordershtml')&'</td>';
+LET vDetailsTable = vDetailsTable&'<td>'&Num(Peek('Αξία Παραγγελίας1',0,'ordershtml'),'#.###,€')&'</td>';
+
+//B2C
+LET vDetailsTable = vDetailsTable&'<td>'&Num(Peek('Αξία Παραγγελίας1',0,'ordershtml') 
+-if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C',0,'b2cordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_B2C',0,'b2cordershtml'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',0,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',0,'youbobpartordershtml'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',1,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',1,'youbobpartordershtml'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',2,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',2,'youbobpartordershtml')),'#.###,€')&'</td>';
+
+
+//Bob + partners + you
+LET vDetailsTable = vDetailsTable&'<td>'&Num(if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',0,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',0,'youbobpartordershtml'))
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',1,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',1,'youbobpartordershtml'))
+
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',2,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',2,'youbobpartordershtml')),'#.###,€')
+
+&'</td>';
+
+
+
+For i=0 to NoOfRows('ordershtml_prev')-1
+LET vDetailsTable = vDetailsTable&'<td>'&if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C',$(i),'b2cordershtml')),0,Num(Peek('Αξία Παραγγελίας_HTML_B2C',$(i),'b2cordershtml'),'#.###,€'))&'</td>';
+
+Next i
+
+LET vDetailsTable = vDetailsTable&'<td>'&Num(Peek('Αριθμός Παραγγελίας_HTML_arithmos',0,'arithmosordershtml'),'#.###,')&'</td>';
+
+//beginning of second row
+
+For i=0 to NoOfRows('ordershtml_prev')-1
+LET vDetailsTable = vDetailsTable&'<tr>';
+LET vDetailsTable = vDetailsTable&'<td>'&Peek('Ημ/νία Παραγγελίας_HTML_prev',$(i),'ordershtml_prev')&'</td>';
+LET vDetailsTable = vDetailsTable&'<td>'&Num(Peek('Αξία Παραγγελίας_prev',$(i),'ordershtml_prev'),'#.###,€')&'</td>';
+
+//B2C
+LET vDetailsTable = vDetailsTable&'<td>'&Num((Peek('Αξία Παραγγελίας_prev',$(i),'ordershtml_prev')) 
+-if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev')),0,
+Num(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev'),'#.###,€')) 
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')),'#.###,€')&'</td>';
+
+//Bob + partners + you
+LET vDetailsTable = vDetailsTable&'<td>'&Num(if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev'))
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev'))
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')),'#.###,€')&'</td>';
+
+For i=0 to NoOfRows('ordershtml_prev')-1
+LET vDetailsTable = vDetailsTable&'<td>'&if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev')),0,Num(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev'),'#.###,€'))&'</td>';
+Next i
+
+LET vDetailsTable = vDetailsTable&'<td>'&Num(Peek('Αριθμός Παραγγελίας_HTML_arithmos_prev',0,'arithmosordershtml_prev'),'#.###,')&'</td>';
+//end of second row
+
+
+
+//beginning of third row
+For i=0 to NoOfRows('ordershtml_prev')-1
+LET vDetailsTable = vDetailsTable&'<tr>';
+LET vDetailsTable = vDetailsTable&'<td>CY vs PY</td>';
+LET vDetailsTable = vDetailsTable&'<td>'&Num((Peek('Αξία Παραγγελίας1',$(i),'ordershtml')-Peek('Αξία Παραγγελίας_prev',$(i),'ordershtml_prev'))/Peek('Αξία Παραγγελίας_prev',$(i),'ordershtml_prev'),'#,#%')&'</td>';
+
+//B2C
+LET vDetailsTable = vDetailsTable&'<td>'&num(
+((Peek('Αξία Παραγγελίας1',$(i),'ordershtml') 
+-if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C',$(i),'b2cordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_B2C',$(i),'b2cordershtml'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',0,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',0,'youbobpartordershtml'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',1,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',1,'youbobpartordershtml'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',2,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',2,'youbobpartordershtml')))
+-
+((Peek('Αξία Παραγγελίας_prev',$(i),'ordershtml_prev')) 
+-if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev')) 
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev'))))
+/
+((Peek('Αξία Παραγγελίας_prev',$(i),'ordershtml_prev')) 
+-if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev')) 
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev'))
+-
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev'))),'#,#%')&'</td>';
+
+///bob + partners + you
+LET vDetailsTable = vDetailsTable&'<td>'&Num(
+((if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',0,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',0,'youbobpartordershtml'))
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',1,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',1,'youbobpartordershtml'))
+
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart',2,'youbobpartordershtml')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart',2,'youbobpartordershtml')))
+-
+(if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev'))
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev'))
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev'))))
+/
+(if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',0,'youbobpartordershtml_prev'))
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',1,'youbobpartordershtml_prev'))
++
+if(isnull(Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')),0,
+Peek('Αξία Παραγγελίας_HTML_youBOBpart_prev',2,'youbobpartordershtml_prev')))
+,'#,#%')
+
+&'</td>';
+
+LET vDetailsTable = vDetailsTable&'<td>'&num((if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C',$(i),'b2cordershtml')),0,Num(Peek('Αξία Παραγγελίας_HTML_B2C',$(i),'b2cordershtml'),'#.###,€')) - if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev')),0,Num(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev'),'#.###,€')))/if(IsNull(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev')),0,Num(Peek('Αξία Παραγγελίας_HTML_B2C_prev',$(i),'b2cordershtml_prev'),'#.###,€')),'#,#%')&'</td>';
+
+Next i
+LET vDetailsTable = vDetailsTable&'<td>'&Num((Peek('Αριθμός Παραγγελίας_HTML_arithmos',0,'arithmosordershtml')-Peek('Αριθμός Παραγγελίας_HTML_arithmos_prev',0,'arithmosordershtml_prev'))/Peek('Αριθμός Παραγγελίας_HTML_arithmos_prev',0,'arithmosordershtml_prev'),'#,#%')&'</td>';
+LET vDetailsTable = vDetailsTable&'</tr>';
+LET vDetailsTable = vDetailsTable&'</table>';
+///////////end of third row
+
+LET vDetailsTable4 = '<td><a href=https://qliksense.infoquest.local/sense/app/7f3a769c-0136-4466-a1aa-f8839fe5c173/sheet/8f7dd242-3e02-4e1f-9254-8f175e98d101/state/analysis>Visit Report in Qlik Sense</a></td>';
+
+LET vMessage = '$(vTitle)'&'$(vDetailsTable)'&'<br></br>'&'$(vTitle1)'&'$(vDetailsTable1)'&'$(vTitle2)'&'$(vDetailsTable2)'&'<br></br>'&'$(vDetailsTable4)';
+
+/////send only to me 
+
+LIB CONNECT TO 'RestCon (info_iq3693)';
+
+RestConnectorMasterTable:
+SQL SELECT
+"status",
+"result",
+"filesattached"
+FROM CSV (header on, delimiter ",", quote """") "CSV_source"
+;
+
+
+DROP TABLE RestConnectorMasterTable;
+
+
+
+
